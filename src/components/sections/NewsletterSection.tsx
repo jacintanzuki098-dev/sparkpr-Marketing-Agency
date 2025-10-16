@@ -3,6 +3,11 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+
+const newsletterSchema = z.object({
+  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters")
+});
 
 const NewsletterSection = () => {
   const { toast } = useToast();
@@ -11,9 +16,13 @@ const NewsletterSection = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email) {
+    const result = newsletterSchema.safeParse({ email });
+
+    if (!result.success) {
+      const firstError = result.error.errors[0];
       toast({
-        title: "Please enter your email",
+        title: "Validation Error",
+        description: firstError.message,
         variant: "destructive"
       });
       return;
